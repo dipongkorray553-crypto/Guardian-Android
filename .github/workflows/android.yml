@@ -12,10 +12,11 @@ permissions:
 
 jobs:
   build:
+    name: Build Guardian APK
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Setup JDK 17
@@ -24,14 +25,60 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Gradle
+      - name: Setup Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
-      - name: Build APK
-        run: gradle assembleDebug
+      - name: Install unzip
+        run: sudo apt-get update && sudo apt-get install -y unzip
 
-      - name: Upload APK
+      - name: Extract Android Project ZIP
+        shell: bash
+        run: |
+          ZIP_FILE=$(find . -maxdepth 1 -type f -iname "*.zip" | head -n 1)
+
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERROR: No ZIP file found in repository root!"
+            exit 1
+          fi
+
+          echo "Found ZIP: $ZIP_FILE"
+
+          mkdir -p "$RUNNER_TEMP/guardian-source"
+          unzip -q "$ZIP_FILE" -d "$RUNNER_TEMP/guardian-source"
+
+          SETTINGS_FILE=$(find "$RUNNER_TEMP/guardian-source" \
+            -name "settings.gradle.kts" -print -quit)
+
+          if [ -z "$SETTINGS_FILE" ]; then
+            echo "ERROR: settings.gradle.kts not found inside ZIP!"
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$SETTINGS_FILE")
+
+          if [ ! -d "$PROJECT_DIR/app" ]; then
+            echo "ERROR: Android app directory missing!"
+            exit 1
+          fi
+
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Android project extracted successfully!"
+
+      - name: Build Debug APK
+        run: |
+          cd "$PROJECT_DIR"
+          gradle assembleDebug
+
+          mkdir -p "$GITHUB_WORKSPACE/output"
+          cp app/build/outputs/apk/debug/app-debug.apk \
+            "$GITHUB_WORKSPACE/output/Guardian.apk"
+
+      - name: Upload Guardian APK
         uses: actions/upload-artifact@v4
         with:
-          name: Guardian-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: Guardian-Android-APK
+          path: output/Guardian.apk
+          if-no-files-found: error
+          retention-days: 14
