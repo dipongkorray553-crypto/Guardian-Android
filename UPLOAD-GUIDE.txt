@@ -1,0 +1,12 @@
+DIPONGKOR PROJECT README PACK
+
+Guardian-Android-README.md is a project-specific README draft for Guardian Android.
+Before publishing:
+1. Confirm the repository URL and exact repository name.
+2. Copy the file contents into the repository's README.md.
+3. Upload the shared brand banner to assets/dipongkor-repo-banner.jpg.
+4. Verify actual dependencies, module paths, Firebase services, Gradle/JDK versions,
+   implemented features, and project status against the source.
+5. Keep all private credentials out of Git.
+
+This README deliberately distinguishes planned architecture from implemented features.
