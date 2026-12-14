@@ -1,6 +1,5 @@
 <div align="center">
 
-<img src="assets/dipongkor-repo-banner.jpg" alt="DIPONGKOR developer banner" width="100%"/>
 
 # Guardian Android
 
@@ -201,3 +200,11 @@ Check the repository for a `LICENSE` file. If no license has been selected, do n
 *Code • Create • Innovate*
 
 </div>
+
+---
+
+## Repository notes
+
+- The Android source is packaged in `Guardian_Android_V1_Firebase_Configured.zip` (project root `guardian_v1/`).
+- The archive includes a Firebase client configuration (`app/google-services.json`). It is a client identifier, not a server secret, but Firestore and Authentication rules must be locked down before any public release.
+- This is an early V1 skeleton (Compose UI, Firebase Auth/Firestore/Messaging/Functions), not a feature-complete app.
